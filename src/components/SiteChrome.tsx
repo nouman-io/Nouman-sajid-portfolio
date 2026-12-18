@@ -21,7 +21,7 @@ export function SiteHeader() {
           target="_blank"
           rel="noreferrer"
         >
-          Résumé ↗
+          Resume ↗
         </a>
       </nav>
     </header>

@@ -66,3 +66,49 @@ p {
   white-space: nowrap;
   border: 0;
 }
+
+@property --sky-0 {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #05031a;
+}
+@property --sky-1 {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #0c0830;
+}
+@property --sky-2 {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #1d1062;
+}
+@property --sky-key {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #6d34ee33;
+}
+@property --sky-key-x {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 82%;
+}
+@property --sky-key-y {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: -8%;
+}
+@property --sky-floor {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #3b1ca84d;
+}
+@property --sky-floor-x {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 12%;
+}
+@property --sky-floor-y {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 108%;
+}

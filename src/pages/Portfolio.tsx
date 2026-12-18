@@ -1,164 +1,924 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Check, Copy, Mail } from "lucide-react";
-import { FaGithub as Github, FaLinkedinIn as Linkedin } from "react-icons/fa6";
+import { ArrowUpRight, Check, Copy } from "lucide-react";
 import { config } from "../config";
-import { SiteFooter, SiteHeader } from "../components/SiteChrome";
-import ProjectGallery from "../components/ProjectGallery/ProjectGallery";
+import {
+  BuilderPass,
+  BuildRing,
+  ClosingPortal,
+  HeroDeck,
+  PortraitImage,
+  ProjectVisual,
+} from "../components/PortfolioWidgets";
+import "./Portfolio.css";
+
+// shortcut: CSS atmospheric gradients + product frames instead of custom WebGL2 raymarched shaders; upgrade only if bespoke 3D shader art is needed
+
+interface SkyPreset {
+  sky0: string;
+  sky1: string;
+  sky2: string;
+  key: string;
+  keyX: string;
+  keyY: string;
+  floor: string;
+  floorX: string;
+  floorY: string;
+}
+
+const SKY_PRESETS: Record<string, SkyPreset> = {
+  afterglow: {
+    sky0: "#0c0830",
+    sky1: "#0c0830",
+    sky2: "#1d1062",
+    key: "#6d34ee33",
+    keyX: "50%",
+    keyY: "-15%",
+    floor: "#3b1ca833",
+    floorX: "78%",
+    floorY: "112%",
+  },
+  gallery: {
+    sky0: "#05031a",
+    sky1: "#0c0830",
+    sky2: "#0c0830",
+    key: "#6d34ee33",
+    keyX: "82%",
+    keyY: "-8%",
+    floor: "#3b1ca852",
+    floorX: "10%",
+    floorY: "108%",
+  },
+  shelf: {
+    sky0: "#05031a",
+    sky1: "#0c0830",
+    sky2: "#0c0830",
+    key: "#6d34ee29",
+    keyX: "80%",
+    keyY: "-10%",
+    floor: "#3b1ca84d",
+    floorX: "20%",
+    floorY: "110%",
+  },
+  record: {
+    sky0: "#05031a",
+    sky1: "#0c0830",
+    sky2: "#1d1062",
+    key: "#8b4dff29",
+    keyX: "14%",
+    keyY: "8%",
+    floor: "#3b1ca842",
+    floorX: "90%",
+    floorY: "112%",
+  },
+  portrait: {
+    sky0: "#0c0830",
+    sky1: "#0c0830",
+    sky2: "#05031a",
+    key: "#8b4dff29",
+    keyX: "50%",
+    keyY: "32%",
+    floor: "#3b1ca840",
+    floorX: "70%",
+    floorY: "115%",
+  },
+  calm: {
+    sky0: "#05031a",
+    sky1: "#05031a",
+    sky2: "#1d1062",
+    key: "#6d34ee00",
+    keyX: "50%",
+    keyY: "-20%",
+    floor: "#3b1ca857",
+    floorX: "50%",
+    floorY: "118%",
+  },
+  dawn: {
+    sky0: "#05031a",
+    sky1: "#0c0830",
+    sky2: "#1d1062",
+    key: "#6d34ee1a",
+    keyX: "30%",
+    keyY: "-20%",
+    floor: "#6d34ee1f",
+    floorX: "50%",
+    floorY: "110%",
+  },
+};
+
+const MARQUEE_PHRASES = [
+  "agentic workflows",
+  "tech platforms",
+  "SEO crawlers",
+  "AI video agents",
+  "ML health systems",
+];
 
 export default function Portfolio() {
+  const pageRef = useRef<HTMLDivElement>(null);
+  const chipRef = useRef<HTMLSpanElement>(null);
+  const chipInnerRef = useRef<HTMLSpanElement>(null);
+
+  const heroProjects = config.projects.slice(0, 5);
+  const [heroIndex, setHeroIndex] = useState(0);
+  const [chipIndex, setChipIndex] = useState(0);
+  const [activeNav, setActiveNav] = useState("");
+  const [activeSky, setActiveSky] = useState("gallery");
   const [copyStatus, setCopyStatus] = useState("");
+
+  const activeHero = heroProjects[heroIndex];
+  const chipLeaving = heroIndex !== chipIndex;
+
   useEffect(() => {
-    if (window.location.hash)
+    if (window.location.hash) {
       document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+    }
   }, []);
+
+  useEffect(() => {
+    if (heroIndex === chipIndex) return;
+    const timer = window.setTimeout(() => setChipIndex(heroIndex), 240);
+    return () => window.clearTimeout(timer);
+  }, [heroIndex, chipIndex]);
+
+  useEffect(() => {
+    if (chipRef.current && chipInnerRef.current) {
+      chipRef.current.style.width = `${chipInnerRef.current.offsetWidth}px`;
+    }
+  }, [chipIndex]);
+
+  useEffect(() => {
+    let cleanup: (() => void) | undefined;
+    let cancelled = false;
+    const eligible = window.matchMedia(
+      "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+    ).matches;
+
+    if (eligible) {
+      import("lenis").then(({ default: Lenis }) => {
+        if (cancelled) return;
+        const lenis = new Lenis({
+          autoRaf: true,
+          lerp: 0.12,
+          smoothWheel: true,
+          syncTouch: false,
+          allowNestedScroll: true,
+        });
+        cleanup = () => lenis.destroy();
+      });
+    }
+
+    return () => {
+      cancelled = true;
+      cleanup?.();
+    };
+  }, []);
+
+  useEffect(() => {
+    const updateScrollVar = () => {
+      const p = Math.min(1, Math.max(0, window.scrollY / 160));
+      pageRef.current?.style.setProperty("--p", p.toFixed(3));
+    };
+    updateScrollVar();
+    window.addEventListener("scroll", updateScrollVar, { passive: true });
+    return () => window.removeEventListener("scroll", updateScrollVar);
+  }, []);
+
+  useEffect(() => {
+    const root = pageRef.current;
+    if (!root) return;
+
+    const navIds = ["work", "recognition", "about", "changelog"];
+    const navObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting && entry.target.id) {
+            setActiveNav(entry.target.id);
+          }
+        }
+      },
+      { rootMargin: "-50% 0px -50% 0px" },
+    );
+
+    navIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) navObserver.observe(el);
+    });
+
+    const skyElements = root.querySelectorAll<HTMLElement>("[data-backdrop]");
+    const skyObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const preset = entry.target.getAttribute("data-backdrop");
+            if (preset && preset in SKY_PRESETS) {
+              setActiveSky(preset);
+            }
+          }
+        }
+      },
+      { rootMargin: "-45% 0px -45% 0px" },
+    );
+
+    skyElements.forEach((el) => skyObserver.observe(el));
+
+    return () => {
+      navObserver.disconnect();
+      skyObserver.disconnect();
+    };
+  }, []);
+
   async function copyEmail() {
     try {
       await navigator.clipboard.writeText(config.contact.email);
-      setCopyStatus("Email copied");
+      setCopyStatus("Email copied to clipboard");
     } catch {
-      setCopyStatus(`Copy this address: ${config.contact.email}`);
+      setCopyStatus(`Copy address: ${config.contact.email}`);
     }
   }
+
+  const sky = SKY_PRESETS[activeSky] ?? SKY_PRESETS.gallery;
+  const backdropStyle = {
+    "--sky-0": sky.sky0,
+    "--sky-1": sky.sky1,
+    "--sky-2": sky.sky2,
+    "--sky-key": sky.key,
+    "--sky-key-x": sky.keyX,
+    "--sky-key-y": sky.keyY,
+    "--sky-floor": sky.floor,
+    "--sky-floor-x": sky.floorX,
+    "--sky-floor-y": sky.floorY,
+  } as CSSProperties;
+
   return (
-    <div className="portfolio" id="top">
-      <a className="skip-link" href="#main-content">
+    <div ref={pageRef} className="ns-page" id="top">
+      <a className="ns-skip" href="#main-content">
         Skip to content
       </a>
-      <SiteHeader />
-      <main className="wrap" id="main-content">
-        <section className="intro" aria-labelledby="intro-heading">
-          <p className="intro-location">
-            Okara, Pakistan · Open to remote opportunities
-          </p>
-          <h1 id="intro-heading">Hi, I’m Nouman.</h1>
-          <p className="intro-role">
-            Full-stack developer & agentic AI engineer.
-          </p>
-          <p className="intro-description">
-            I build web applications and intelligent AI workflows. I enjoy
-            solving practical problems and making software simple to use.
-          </p>
-          <div className="intro-links">
-            <a href={config.contact.github} target="_blank" rel="noreferrer">
-              <Github size={16} /> GitHub
-            </a>
-            <a href={config.contact.linkedin} target="_blank" rel="noreferrer">
-              <Linkedin size={16} /> LinkedIn
-            </a>
-            <a href={`mailto:${config.contact.email}`}>
-              <Mail size={16} /> Email
-            </a>
-          </div>
-        </section>
-        <section
-          className="section"
-          id="projects"
-          aria-labelledby="projects-heading"
+
+      <div className="ns-backdrop" style={backdropStyle} aria-hidden="true">
+        <div className="ns-backdrop-stars" />
+      </div>
+
+      <nav className="ns-nav" aria-label="Primary">
+        <a
+          className="ns-nav-link"
+          href="#work"
+          aria-current={activeNav === "work" ? "true" : undefined}
         >
-          <div className="section-heading-row">
-            <h2 id="projects-heading">Selected work</h2>
-            <Link className="text-link" to="/myworks">
-              All projects <ArrowUpRight size={14} />
-            </Link>
-          </div>
-          <ProjectGallery
-            projects={config.projects.slice(0, 4)}
-            showFilters={false}
-          />
-        </section>
-        <section
-          className="section about-section"
-          id="about"
-          aria-labelledby="about-heading"
+          Work
+        </a>
+        <a
+          className="ns-nav-link"
+          href="#recognition"
+          aria-current={activeNav === "recognition" ? "true" : undefined}
         >
-          <h2 id="about-heading">About</h2>
-          <div className="about-copy">
-            <p>
-              I’m a Computer Science student at National Textile University,
-              graduating in 2028. My focus is full-stack development and agentic
-              AI.
-            </p>
-            <p>
-              I work with React, Next.js, and Python to build responsive
-              applications and useful automation. I’m interested in
-              opportunities where I can contribute, learn, and build alongside a
-              thoughtful team.
-            </p>
-          </div>
-        </section>
-        <section
-          className="section"
-          id="expertise"
-          aria-labelledby="skills-heading"
+          Record
+        </a>
+        <a
+          className="ns-nav-link"
+          href="#about"
+          aria-current={activeNav === "about" ? "true" : undefined}
         >
-          <h2 id="skills-heading">Skills</h2>
-          <dl className="skills-list">
-            <div>
-              <dt>Web development</dt>
-              <dd>React, Next.js, TypeScript, JavaScript, Tailwind CSS</dd>
-            </div>
-            <div>
-              <dt>AI & backend</dt>
-              <dd>Python, LangChain, LangGraph, RAG, Flask, SQL</dd>
-            </div>
-            <div>
-              <dt>Tools</dt>
-              <dd>Git, GitHub, Docker, Linux, Vercel</dd>
-            </div>
-          </dl>
-        </section>
-        <section className="section" aria-labelledby="experience-heading">
-          <h2 id="experience-heading">Experience & education</h2>
-          <div className="experience-list">
-            {config.experiences.map((experience) => (
-              <article key={experience.company}>
-                <div className="experience-heading">
-                  <h3>{experience.position}</h3>
-                  <span>{experience.period}</span>
+          About
+        </a>
+        <a
+          className="ns-nav-link"
+          href="#changelog"
+          aria-current={activeNav === "changelog" ? "true" : undefined}
+        >
+          Changelog
+        </a>
+        <span className="ns-nav-sep" aria-hidden="true" />
+        <a className="ns-nav-cta" href={`mailto:${config.contact.email}`}>
+          Work with me
+        </a>
+      </nav>
+
+      <main id="main-content">
+        {/* 1. Framed Hero */}
+        <div className="ns-hero-wrap">
+          <section className="ns-hero" aria-labelledby="hero-title">
+            <a className="ns-hero-name" href="#top">
+              {config.developer.fullName}
+            </a>
+
+            <div className="ns-hero-inner">
+              <h1 id="hero-title" className="ns-hero-title">
+                <span className="ns-hero-line">
+                  <span>I build</span>
+                </span>
+                <span className="ns-hero-line">
+                  <span
+                    ref={chipRef}
+                    className="ns-chip"
+                    data-leaving={chipLeaving ? "true" : undefined}
+                  >
+                    <span ref={chipInnerRef} className="ns-chip-inner">
+                      <span className="ns-chip-text">
+                        {heroProjects[chipIndex].chip}
+                      </span>
+                    </span>
+                  </span>
+                </span>
+                <span className="ns-hero-line">
+                  <span className="ns-muted">end to end.</span>
+                </span>
+              </h1>
+
+              <HeroDeck
+                projects={heroProjects}
+                activeIndex={heroIndex}
+                onSelect={setHeroIndex}
+              />
+
+              <div className="ns-hero-copy">
+                <p className="ns-hero-lede">
+                  <b>Full-stack &amp; agentic AI engineer</b> in{" "}
+                  <b>{config.social.location}</b>. I bridge Python multi-agent
+                  backends with Next.js and React products from first sketch to
+                  production.
+                </p>
+                <div className="ns-hero-ctas">
+                  <a
+                    className="ns-btn ns-btn-solid"
+                    href={`mailto:${config.contact.email}`}
+                  >
+                    Email me
+                  </a>
+                  <a className="ns-btn ns-btn-soft" href="#work">
+                    See the work
+                  </a>
+                  <a
+                    className="ns-btn ns-btn-soft"
+                    href="/CV/Nouman_Sajid_Resume.pdf"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Resume <ArrowUpRight size={15} />
+                  </a>
                 </div>
-                <p className="experience-company">{experience.company}</p>
-                <p>{experience.description.split(/(?<=[.!?])\s/)[0]}</p>
-              </article>
+              </div>
+
+              <div className="ns-hero-base">
+                <div className="ns-stack-pill">
+                  <span>Next.js · React · TypeScript</span>
+                  <i aria-hidden="true">·</i>
+                  <span>Python · FastAPI · LangGraph</span>
+                </div>
+                <p className="ns-hero-proof" aria-live="polite">
+                  <strong>{activeHero.title}</strong>
+                  <i aria-hidden="true">·</i>
+                  <span>{activeHero.proof}</span>
+                </p>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        {/* 2. Afterglow Capability Marquee Band */}
+        <section
+          className="ns-band"
+          aria-label="What I build"
+          data-backdrop="afterglow"
+        >
+          <div className="ns-band-spill" aria-hidden="true" />
+          <p className="sr-only">
+            I build {MARQUEE_PHRASES.join(", ")}.
+          </p>
+          <div className="ns-band-track" aria-hidden="true">
+            {[0, 1].map((dup) => (
+              <div key={dup} className="ns-band-run">
+                {MARQUEE_PHRASES.map((phrase) => (
+                  <span key={`${dup}-${phrase}`} className="ns-band-item">
+                    <span className="ns-band-lead">I build</span>
+                    <span className="ns-band-glow">{phrase}</span>
+                    <span className="ns-band-dot" />
+                  </span>
+                ))}
+              </div>
             ))}
           </div>
         </section>
+
+        {/* 3. Selected Work */}
         <section
-          className="section contact-section"
-          id="contact"
-          aria-labelledby="contact-heading"
+          id="work"
+          className="ns-work"
+          aria-labelledby="work-title"
+          data-backdrop="gallery"
         >
-          <h2 id="contact-heading">Get in touch</h2>
-          <p>
-            Have a project or opportunity in mind? I’d love to hear about it.
-          </p>
-          <div className="contact-actions">
-            <a
-              className="contact-email"
-              href={`mailto:${config.contact.email}`}
-            >
-              {config.contact.email}
-              <ArrowUpRight size={16} />
-            </a>
-            <button
-              type="button"
-              className="copy-email"
-              onClick={copyEmail}
-              aria-label="Copy email address"
-            >
-              {copyStatus === "Email copied" ? (
-                <Check size={16} />
-              ) : (
-                <Copy size={16} />
-              )}
-            </button>
+          <header className="ns-work-head">
+            <p className="ns-work-kicker">
+              Selected work <i aria-hidden="true">·</i> 2025–2026
+            </p>
+            <h2 id="work-title" className="ns-work-title">
+              Six systems, <span className="ns-muted">built to ship.</span>
+            </h2>
+          </header>
+
+          <ol className="ns-work-list">
+            {config.projects.map((project, index) => {
+              const primaryHref =
+                project.link || project.github || config.contact.github;
+              const primaryLabel = project.link ? "Visit live" : "View source";
+
+              return (
+                <li
+                  key={project.id}
+                  id={`case-${project.slug}`}
+                  className="ns-case"
+                  style={{ "--i": index } as CSSProperties}
+                >
+                  <article
+                    className="ns-case-card"
+                    aria-labelledby={`title-${project.slug}`}
+                  >
+                    <div
+                      className="ns-case-media"
+                      data-accent={project.accent}
+                    >
+                      <div className="ns-case-poster" aria-hidden="true" />
+                      <div
+                        className="ns-case-stage"
+                        data-mode={project.imageMode}
+                      >
+                        <ProjectVisual project={project} eager={index === 0} />
+                      </div>
+                      <div className="ns-case-scrim" aria-hidden="true" />
+                    </div>
+
+                    <div className="ns-case-panel">
+                      <div className="ns-case-meta">
+                        <div className="ns-case-meta-row">
+                          <span className="ns-case-count">
+                            {String(index + 1).padStart(2, "0")} /{" "}
+                            {String(config.projects.length).padStart(2, "0")}
+                          </span>
+                          <i aria-hidden="true">·</i>
+                          <span>{project.year}</span>
+                          <i aria-hidden="true">·</i>
+                          <span className="ns-case-role">{project.role}</span>
+                        </div>
+                        <span
+                          className="ns-status"
+                          data-kind={project.statusKind}
+                        >
+                          {project.statusLabel}
+                        </span>
+                      </div>
+
+                      <div className="ns-case-body">
+                        <p className="ns-case-role-line">{project.role}</p>
+                        <h3 id={`title-${project.slug}`} className="ns-case-name">
+                          {project.title}
+                        </h3>
+                        <p className="ns-case-one">
+                          {project.oneLine}{" "}
+                          <strong>{project.highlight}</strong>
+                        </p>
+                        <p className="ns-case-proof">
+                          <span className="ns-case-star" aria-hidden="true">
+                            ★
+                          </span>
+                          <span>{project.proof}</span>
+                        </p>
+                        <div className="ns-case-links">
+                          <a
+                            className="ns-case-primary"
+                            href={primaryHref}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            {primaryLabel}
+                            <ArrowUpRight
+                              size={15}
+                              className="ns-arrow-diag"
+                              aria-hidden="true"
+                            />
+                          </a>
+                          {project.link && project.github && (
+                            <a
+                              className="ns-case-secondary"
+                              href={project.github}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              Code
+                              <ArrowUpRight
+                                size={15}
+                                className="ns-arrow-diag"
+                                aria-hidden="true"
+                              />
+                            </a>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="ns-case-foot">
+                        <ol className="ns-case-steps">
+                          {project.steps.map((step, stepIndex) => (
+                            <li key={step} className="ns-case-step">
+                              <span className="ns-step-num" aria-hidden="true">
+                                {stepIndex + 1}
+                              </span>
+                              <span>{step}</span>
+                            </li>
+                          ))}
+                        </ol>
+                        <p className="ns-case-scope">{project.scope}</p>
+                      </div>
+                    </div>
+                  </article>
+                </li>
+              );
+            })}
+          </ol>
+
+          <div className="ns-work-more" data-backdrop="shelf">
+            <h3 className="ns-work-more-title">
+              Interactive &amp; Archive <i aria-hidden="true">·</i>{" "}
+              {config.alsoBuilt.length}
+            </h3>
+            <ul className="ns-work-more-list">
+              {config.alsoBuilt.map((item) => (
+                <li key={item.name} className="ns-more-row">
+                  <Link className="ns-more-name" to={item.to}>
+                    {item.name}
+                  </Link>
+                  <span className="ns-more-line">{item.line}</span>
+                  <span className="ns-more-result">{item.result}</span>
+                  <ArrowUpRight
+                    size={16}
+                    className="ns-more-arrow"
+                    aria-hidden="true"
+                  />
+                </li>
+              ))}
+            </ul>
           </div>
-          <p className="copy-status" role="status">
-            {copyStatus}
-          </p>
+        </section>
+
+        {/* 4. On the Record — Experience, Certifications & Stack */}
+        <section
+          id="recognition"
+          className="ns-record"
+          aria-labelledby="recognition-title"
+          data-backdrop="record"
+        >
+          <div className="ns-record-wrap">
+            <header className="ns-record-head">
+              <p className="ns-kicker">Experience &amp; credentials</p>
+              <h2 id="recognition-title" className="ns-section-title">
+                On the <span className="ns-muted">record.</span>
+              </h2>
+              <nav aria-label="Record chapters">
+                <ul className="ns-tally">
+                  <li>
+                    <a href="#rec-experience">
+                      Experience &amp; Education
+                      <b>{config.experiences.length}</b>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#rec-certs">
+                      Certifications<b>{config.certifications.length}</b>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#rec-stack">
+                      Technical Stack<b>2</b>
+                    </a>
+                  </li>
+                </ul>
+              </nav>
+            </header>
+
+            <ul id="rec-experience" className="ns-featured-grid">
+              {config.experiences.map((exp, idx) => (
+                <li
+                  key={exp.company}
+                  className="ns-feature-item"
+                  data-rank={idx + 1}
+                >
+                  <article className="ns-feature-card" data-rank={idx + 1}>
+                    <div className="ns-feature-meta">
+                      <span>{exp.period}</span>
+                      <i aria-hidden="true">·</i>
+                      <span>{exp.location}</span>
+                    </div>
+                    <div className="ns-feature-body">
+                      <p className="ns-feature-company">{exp.company}</p>
+                      <h3 className="ns-feature-name">{exp.position}</h3>
+                      <p className="ns-feature-line">{exp.description}</p>
+                      <div className="ns-feature-tags">
+                        {exp.technologies.map((tech) => (
+                          <span key={tech} className="ns-feature-tag">
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </article>
+                </li>
+              ))}
+            </ul>
+
+            <div className="ns-record-index">
+              <section className="ns-chapter" aria-labelledby="rec-certs">
+                <h3 id="rec-certs" className="ns-chapter-head">
+                  <span>Certifications</span>
+                  <span className="ns-chapter-count">
+                    {config.certifications.length}
+                  </span>
+                </h3>
+                <ul className="ns-rec-rows">
+                  {config.certifications.map((cert) => (
+                    <li key={cert.id} className="ns-rec-row">
+                      <span className="ns-rec-year">{cert.year}</span>
+                      <div className="ns-rec-main">
+                        <span className="ns-rec-title">{cert.title}</span>
+                        <div className="ns-rec-meta">
+                          <span className="ns-rec-pill">{cert.issuer}</span>
+                          {cert.platform && <span>via {cert.platform}</span>}
+                        </div>
+                      </div>
+                      <span className="ns-rec-source">Verified on resume</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+
+              <section className="ns-chapter" aria-labelledby="rec-stack">
+                <h3 id="rec-stack" className="ns-chapter-head">
+                  <span>Core Stack</span>
+                  <span className="ns-chapter-count">2</span>
+                </h3>
+                <div className="ns-stack-cards">
+                  <article className="ns-stack-card">
+                    <div className="ns-stack-top">
+                      <span className="ns-stack-sub">
+                        {config.skills.develop.description}
+                      </span>
+                      <span className="ns-stack-badge">Primary</span>
+                    </div>
+                    <h4 className="ns-stack-heading">
+                      {config.skills.develop.title}
+                    </h4>
+                    <p className="ns-stack-desc">
+                      {config.skills.develop.details}
+                    </p>
+                    <div className="ns-stack-tools">
+                      {config.skills.develop.tools.map((tool) => (
+                        <span key={tool} className="ns-tool-chip">
+                          {tool}
+                        </span>
+                      ))}
+                    </div>
+                  </article>
+
+                  <article className="ns-stack-card">
+                    <div className="ns-stack-top">
+                      <span className="ns-stack-sub">
+                        {config.skills.design.description}
+                      </span>
+                      <span className="ns-stack-badge">Production</span>
+                    </div>
+                    <h4 className="ns-stack-heading">
+                      {config.skills.design.title}
+                    </h4>
+                    <p className="ns-stack-desc">
+                      {config.skills.design.details}
+                    </p>
+                    <div className="ns-stack-tools">
+                      {config.skills.design.tools.map((tool) => (
+                        <span key={tool} className="ns-tool-chip">
+                          {tool}
+                        </span>
+                      ))}
+                    </div>
+                  </article>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        {/* 5. About & Interactive Dossier */}
+        <section
+          id="about"
+          className="ns-about"
+          aria-labelledby="about-title"
+          data-backdrop="portrait"
+        >
+          <div className="ns-about-stage">
+            <p className="ns-kicker">About</p>
+            <h2 id="about-title" className="ns-statement">
+              <span className="ns-stmt-line ns-stmt-a">
+                <span>I build,</span>
+              </span>
+              <span className="ns-stmt-line ns-stmt-b1">
+                <span>then I</span>
+              </span>
+              <span className="ns-stmt-line ns-stmt-b2">
+                <span>ship it.</span>
+              </span>
+            </h2>
+
+            <figure className="ns-portrait">
+              <div className="ns-portrait-frame">
+                <PortraitImage
+                  src={config.about.portrait}
+                  alt="Portrait of Nouman Sajid"
+                  objectPosition="50% 20%"
+                  hint="Add your photo at public/about/nouman-portrait.jpg"
+                />
+              </div>
+              <figcaption className="ns-award-card">
+                <p className="ns-award-kicker">B.S. Computer Science</p>
+                <p className="ns-award-title">National Textile University</p>
+                <p className="ns-award-sub">
+                  2024–2028 · AI, ML &amp; Full-Stack Systems Engineering
+                </p>
+              </figcaption>
+            </figure>
+
+            <p className="ns-about-intro">{config.about.intro}</p>
+          </div>
+
+          <div className="ns-dossier">
+            <BuilderPass />
+            <BuildRing />
+          </div>
+        </section>
+
+        {/* 6. Changelog */}
+        <section
+          id="changelog"
+          className="ns-changelog"
+          aria-labelledby="changelog-title"
+          data-backdrop="calm"
+        >
+          <div className="ns-changelog-wrap">
+            <header className="ns-changelog-head">
+              <p className="ns-kicker">Changelog</p>
+              <h2 id="changelog-title" className="ns-section-title">
+                What shipped <span className="ns-muted">lately.</span>
+              </h2>
+            </header>
+
+            {config.changelog.map((group) => (
+              <section
+                key={group.id}
+                className="ns-log-group"
+                aria-labelledby={group.id}
+              >
+                <h3 id={group.id} className="ns-log-rail">
+                  <span className="ns-log-month">{group.month}</span>
+                  {(group.year || group.latest) && (
+                    <span className="ns-log-year">
+                      {group.year && <span>{group.year}</span>}
+                      {group.latest && (
+                        <span className="ns-log-latest">Latest</span>
+                      )}
+                    </span>
+                  )}
+                </h3>
+
+                <ul className="ns-log-entries">
+                  {group.entries.map((entry) => {
+                    const body = (
+                      <>
+                        <div className="ns-log-body">
+                          <span className="ns-log-kind" data-kind={entry.kind}>
+                            {entry.kind}
+                          </span>
+                          <span className="ns-log-entry-title">
+                            {entry.title}
+                          </span>
+                          <p className="ns-log-line">{entry.line}</p>
+                        </div>
+                        {entry.href && (
+                          <span className="ns-log-arrow" aria-hidden="true">
+                            ↗
+                          </span>
+                        )}
+                      </>
+                    );
+
+                    return (
+                      <li key={entry.title}>
+                        {entry.href ? (
+                          <a
+                            className="ns-log-entry"
+                            href={entry.href}
+                            target={entry.internal ? undefined : "_blank"}
+                            rel={entry.internal ? undefined : "noreferrer"}
+                          >
+                            {body}
+                          </a>
+                        ) : (
+                          <div className="ns-log-entry">{body}</div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ))}
+          </div>
+        </section>
+
+        {/* 7. Closing Bezel Panel & Footer */}
+        <section
+          id="contact"
+          className="ns-closing"
+          aria-labelledby="closing-title"
+          data-backdrop="dawn"
+        >
+          <div className="ns-closing-panel">
+            <div className="ns-closing-copy">
+              <h2 id="closing-title" className="ns-closing-title">
+                <span>Let’s build</span>
+                <span className="ns-muted">the next one.</span>
+              </h2>
+              <p className="ns-closing-lede">
+                Open to full-stack engineering roles, agentic AI systems work,
+                and ambitious product builds.
+              </p>
+              <div className="ns-closing-ctas">
+                <a
+                  className="ns-btn ns-btn-solid"
+                  href={`mailto:${config.contact.email}`}
+                >
+                  Email me
+                </a>
+                <button
+                  type="button"
+                  className="ns-btn ns-btn-soft"
+                  onClick={copyEmail}
+                >
+                  {copyStatus.includes("copied") ? (
+                    <Check size={15} aria-hidden="true" />
+                  ) : (
+                    <Copy size={15} aria-hidden="true" />
+                  )}
+                  <span>{config.contact.email}</span>
+                </button>
+                <a
+                  className="ns-btn ns-btn-soft"
+                  href="/CV/Nouman_Sajid_Resume.pdf"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Resume ↗
+                </a>
+              </div>
+              <p className="ns-copy-status" role="status">
+                {copyStatus}
+              </p>
+            </div>
+
+            <ClosingPortal />
+          </div>
+
+          <footer className="ns-footer">
+            <p>© {new Date().getFullYear()} {config.developer.fullName}</p>
+            <nav className="ns-footer-links" aria-label="Elsewhere">
+              <a href={config.contact.github} target="_blank" rel="noreferrer">
+                GitHub
+              </a>
+              <a
+                href={config.contact.linkedin}
+                target="_blank"
+                rel="noreferrer"
+              >
+                LinkedIn
+              </a>
+              <a
+                href={config.contact.twitter}
+                target="_blank"
+                rel="noreferrer"
+              >
+                X
+              </a>
+              <a
+                href={config.contact.instagram}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Instagram
+              </a>
+              <Link to="/myworks">All Projects</Link>
+              <Link to="/play">Play Chess</Link>
+            </nav>
+            <p className="ns-footer-credit">
+              {config.social.location} · B.S. Computer Science ’28, National
+              Textile University
+            </p>
+          </footer>
         </section>
       </main>
-      <SiteFooter />
     </div>
   );
 }
