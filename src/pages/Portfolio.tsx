@@ -9,102 +9,9 @@ import {
   HeroDeck,
   PortraitImage,
   ProjectVisual,
+  WildanBackdrop,
 } from "../components/PortfolioWidgets";
 import "./Portfolio.css";
-
-// shortcut: CSS atmospheric gradients + product frames instead of custom WebGL2 raymarched shaders; upgrade only if bespoke 3D shader art is needed
-
-interface SkyPreset {
-  sky0: string;
-  sky1: string;
-  sky2: string;
-  key: string;
-  keyX: string;
-  keyY: string;
-  floor: string;
-  floorX: string;
-  floorY: string;
-}
-
-const SKY_PRESETS: Record<string, SkyPreset> = {
-  afterglow: {
-    sky0: "#0c0830",
-    sky1: "#0c0830",
-    sky2: "#1d1062",
-    key: "#6d34ee33",
-    keyX: "50%",
-    keyY: "-15%",
-    floor: "#3b1ca833",
-    floorX: "78%",
-    floorY: "112%",
-  },
-  gallery: {
-    sky0: "#05031a",
-    sky1: "#0c0830",
-    sky2: "#0c0830",
-    key: "#6d34ee33",
-    keyX: "82%",
-    keyY: "-8%",
-    floor: "#3b1ca852",
-    floorX: "10%",
-    floorY: "108%",
-  },
-  shelf: {
-    sky0: "#05031a",
-    sky1: "#0c0830",
-    sky2: "#0c0830",
-    key: "#6d34ee29",
-    keyX: "80%",
-    keyY: "-10%",
-    floor: "#3b1ca84d",
-    floorX: "20%",
-    floorY: "110%",
-  },
-  record: {
-    sky0: "#05031a",
-    sky1: "#0c0830",
-    sky2: "#1d1062",
-    key: "#8b4dff29",
-    keyX: "14%",
-    keyY: "8%",
-    floor: "#3b1ca842",
-    floorX: "90%",
-    floorY: "112%",
-  },
-  portrait: {
-    sky0: "#0c0830",
-    sky1: "#0c0830",
-    sky2: "#05031a",
-    key: "#8b4dff29",
-    keyX: "50%",
-    keyY: "32%",
-    floor: "#3b1ca840",
-    floorX: "70%",
-    floorY: "115%",
-  },
-  calm: {
-    sky0: "#05031a",
-    sky1: "#05031a",
-    sky2: "#1d1062",
-    key: "#6d34ee00",
-    keyX: "50%",
-    keyY: "-20%",
-    floor: "#3b1ca857",
-    floorX: "50%",
-    floorY: "118%",
-  },
-  dawn: {
-    sky0: "#05031a",
-    sky1: "#0c0830",
-    sky2: "#1d1062",
-    key: "#6d34ee1a",
-    keyX: "30%",
-    keyY: "-20%",
-    floor: "#6d34ee1f",
-    floorX: "50%",
-    floorY: "110%",
-  },
-};
 
 const MARQUEE_PHRASES = [
   "agentic workflows",
@@ -123,7 +30,6 @@ export default function Portfolio() {
   const [heroIndex, setHeroIndex] = useState(0);
   const [chipIndex, setChipIndex] = useState(0);
   const [activeNav, setActiveNav] = useState("");
-  const [activeSky, setActiveSky] = useState("gallery");
   const [copyStatus, setCopyStatus] = useState("");
 
   const activeHero = heroProjects[heroIndex];
@@ -205,26 +111,8 @@ export default function Portfolio() {
       if (el) navObserver.observe(el);
     });
 
-    const skyElements = root.querySelectorAll<HTMLElement>("[data-backdrop]");
-    const skyObserver = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            const preset = entry.target.getAttribute("data-backdrop");
-            if (preset && preset in SKY_PRESETS) {
-              setActiveSky(preset);
-            }
-          }
-        }
-      },
-      { rootMargin: "-45% 0px -45% 0px" },
-    );
-
-    skyElements.forEach((el) => skyObserver.observe(el));
-
     return () => {
       navObserver.disconnect();
-      skyObserver.disconnect();
     };
   }, []);
 
@@ -237,28 +125,13 @@ export default function Portfolio() {
     }
   }
 
-  const sky = SKY_PRESETS[activeSky] ?? SKY_PRESETS.gallery;
-  const backdropStyle = {
-    "--sky-0": sky.sky0,
-    "--sky-1": sky.sky1,
-    "--sky-2": sky.sky2,
-    "--sky-key": sky.key,
-    "--sky-key-x": sky.keyX,
-    "--sky-key-y": sky.keyY,
-    "--sky-floor": sky.floor,
-    "--sky-floor-x": sky.floorX,
-    "--sky-floor-y": sky.floorY,
-  } as CSSProperties;
-
   return (
     <div ref={pageRef} className="ns-page" id="top">
       <a className="ns-skip" href="#main-content">
         Skip to content
       </a>
 
-      <div className="ns-backdrop" style={backdropStyle} aria-hidden="true">
-        <div className="ns-backdrop-stars" />
-      </div>
+      <WildanBackdrop />
 
       <nav className="ns-nav" aria-label="Primary">
         <a
@@ -293,6 +166,7 @@ export default function Portfolio() {
         <a className="ns-nav-cta" href={`mailto:${config.contact.email}`}>
           Work with me
         </a>
+        <span className="ns-nav-progress" aria-hidden="true" />
       </nav>
 
       <main id="main-content">
@@ -443,7 +317,11 @@ export default function Portfolio() {
                         className="ns-case-stage"
                         data-mode={project.imageMode}
                       >
-                        <ProjectVisual project={project} eager={index === 0} />
+                        <ProjectVisual
+                          project={project}
+                          eager={index === 0}
+                          index={index}
+                        />
                       </div>
                       <div className="ns-case-scrim" aria-hidden="true" />
                     </div>
@@ -741,42 +619,44 @@ export default function Portfolio() {
           aria-labelledby="about-title"
           data-backdrop="portrait"
         >
-          <div className="ns-about-stage">
-            <p className="ns-kicker">About</p>
-            <h2 id="about-title" className="ns-statement">
-              <span className="ns-stmt-line ns-stmt-a">
-                <span>I build,</span>
-              </span>
-              <span className="ns-stmt-line ns-stmt-b1">
-                <span>then I</span>
-              </span>
-              <span className="ns-stmt-line ns-stmt-b2">
-                <span>ship it.</span>
-              </span>
-            </h2>
+          <div className="ns-about-pin">
+            <div className="ns-about-stage">
+              <p className="ns-kicker">About</p>
+              <h2 id="about-title" className="ns-statement">
+                <span className="ns-stmt-line ns-stmt-a">
+                  <span>I build,</span>
+                </span>
+                <span className="ns-stmt-line ns-stmt-b1">
+                  <span>then I</span>
+                </span>
+                <span className="ns-stmt-line ns-stmt-b2">
+                  <span>ship it.</span>
+                </span>
+              </h2>
 
-            <figure className="ns-portrait">
-              <div className="ns-portrait-frame">
-                <PortraitImage
-                  src={config.about.portrait}
-                  alt="Portrait of Nouman Sajid"
-                  objectPosition="50% 20%"
-                  hint="Add your photo at public/about/nouman-portrait.jpg"
-                />
-              </div>
-              <figcaption className="ns-award-card">
-                <p className="ns-award-kicker">B.S. Computer Science</p>
-                <p className="ns-award-title">National Textile University</p>
-                <p className="ns-award-sub">
-                  2024–2028 · AI, ML &amp; Full-Stack Systems Engineering
-                </p>
-              </figcaption>
-            </figure>
+              <figure className="ns-portrait" data-current-anchor="">
+                <div className="ns-portrait-frame">
+                  <PortraitImage
+                    src={config.about.portrait}
+                    alt="Portrait of Nouman Sajid"
+                    objectPosition="50% 20%"
+                    hint="Add your photo at public/about/nouman-portrait.jpg"
+                  />
+                </div>
+                <figcaption className="ns-award-card">
+                  <p className="ns-award-kicker">B.S. Computer Science</p>
+                  <p className="ns-award-title">National Textile University</p>
+                  <p className="ns-award-sub">
+                    2024–2028 · AI, ML &amp; Full-Stack Systems Engineering
+                  </p>
+                </figcaption>
+              </figure>
 
-            <p className="ns-about-intro">{config.about.intro}</p>
+              <p className="ns-about-intro">{config.about.intro}</p>
+            </div>
           </div>
 
-          <div className="ns-dossier">
+          <div className="ns-dossier" data-backdrop="pass">
             <BuilderPass />
             <BuildRing />
           </div>

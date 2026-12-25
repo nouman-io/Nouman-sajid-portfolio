@@ -136,6 +136,20 @@
   background-image: var(--grain);
 }
 
+.ns-backdrop-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.8s var(--ease-out);
+}
+
+.ns-backdrop-canvas[data-ready] {
+  opacity: 1;
+}
+
 /* =========================================================
    Concave-Bezel Morphing Nav
    ========================================================= */
@@ -188,6 +202,7 @@
 }
 
 .ns-nav-link,
+.ns-nav-mono,
 .ns-nav-cta {
   display: flex;
   align-items: center;
@@ -196,7 +211,23 @@
   letter-spacing: -0.005em;
   text-decoration: none;
   white-space: nowrap;
-  transition: background-color 0.16s, color 0.16s, transform 0.12s;
+  transition: background-color 0.16s, color 0.16s, transform 0.12s, filter 0.16s;
+}
+
+.ns-nav-mono {
+  justify-content: center;
+  width: 36px;
+  flex: none;
+}
+
+.ns-nav-mono svg {
+  width: 36px;
+  height: 36px;
+  display: block;
+}
+
+.ns-nav-mono:hover {
+  filter: brightness(1.18);
 }
 
 .ns-nav-link {
@@ -230,8 +261,41 @@
 }
 
 .ns-nav-link:active,
+.ns-nav-mono:active,
 .ns-nav-cta:active {
   transform: translateY(1px);
+}
+
+.ns-nav-progress {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .ns-nav-progress {
+      display: block;
+      position: absolute;
+      bottom: 1px;
+      left: 13px;
+      right: 13px;
+      height: 2px;
+      border-radius: 2px;
+      pointer-events: none;
+      transform-origin: 0;
+      background: linear-gradient(90deg, #8b5cff, #4a1fd1);
+      animation: linear both ns-nav-progress;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
+@keyframes ns-nav-progress {
+  0% {
+    scale: 0 1;
+  }
+  to {
+    scale: 1;
+  }
 }
 
 @keyframes ns-nav-in {
@@ -555,8 +619,8 @@
   inset: 0;
   transform-style: preserve-3d;
   transform: rotateY(var(--ry, -7deg)) rotateX(var(--rx, 2deg));
-  transition: transform 0.4s var(--ease-out);
-  animation: ns-stage-in 0.7s var(--ease-out) 0.05s backwards;
+  transition: transform 0.7s var(--ease-out);
+  animation: ns-stage-in 1.3s var(--ease-out) 0.15s backwards;
 }
 
 .ns-deck-card {
@@ -569,12 +633,26 @@
   transform-style: preserve-3d;
   will-change: transform;
   transition:
-    transform 0.48s var(--ease-swing),
-    opacity 0.32s,
-    translate 0.28s var(--ease-out);
+    transform 1.05s var(--ease-swing),
+    opacity 0.65s,
+    translate 0.45s var(--ease-out);
   box-shadow:
     0 0 0 1px #ffffff1a,
     0 60px 90px -40px #080028e6;
+}
+
+.ns-deck-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.65s var(--ease-out);
+}
+
+.ns-deck-art[data-painted] {
+  opacity: 1;
 }
 
 .ns-deck-card[data-front="true"] {
@@ -855,6 +933,37 @@
   margin-top: 8px;
   font: 400 11px/1.3 var(--ui);
   color: #ffffff80;
+}
+
+.ns-deck-card[data-front] .ns-deck-meta,
+.ns-deck-card[data-front] .ns-deck-name,
+.ns-deck-card[data-front] .ns-deck-line,
+.ns-deck-card[data-front] .ns-deck-credit {
+  animation: ns-caption-in 0.8s var(--ease-out) backwards;
+}
+
+.ns-deck-card[data-front] .ns-deck-meta {
+  animation-delay: 0.42s;
+}
+
+.ns-deck-card[data-front] .ns-deck-name {
+  animation-delay: 0.48s;
+}
+
+.ns-deck-card[data-front] .ns-deck-line {
+  animation-delay: 0.56s;
+}
+
+.ns-deck-card[data-front] .ns-deck-credit {
+  animation-delay: 0.62s;
+}
+
+@keyframes ns-caption-in {
+  0% {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(12px);
+  }
 }
 
 .ns-deck-sheen {
@@ -1304,19 +1413,31 @@
 
 .ns-case-stage {
   position: absolute;
-  top: 50%;
-  right: 44px;
-  translate: 0 -50%;
-  width: min(46%, 560px);
-  display: grid;
-  place-items: center;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .ns-case-stage[data-mode="square"],
 .ns-case-stage[data-mode="emblem"],
 .ns-case-stage[data-mode="poster"] {
-  width: min(38%, 400px);
-  aspect-ratio: 1;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.ns-art-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.7s var(--ease-out);
+}
+
+.ns-art-canvas[data-painted] {
+  opacity: 1;
 }
 
 .ns-case-biometric {
@@ -1767,6 +1888,49 @@ a:focus-visible > .ns-arrow-diag {
 .ns-feature-item {
   min-width: 0;
   display: flex;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ns-feature-item {
+      animation: linear both ns-feature-settle;
+      animation-timeline: view();
+    }
+    .ns-feature-item[data-rank="1"] {
+      animation-range: entry 15% cover 38%;
+    }
+    .ns-feature-item[data-rank="2"] {
+      animation-range: entry 25% cover 44%;
+    }
+    .ns-feature-item[data-rank="3"] {
+      animation-range: entry 35% cover 50%;
+    }
+    .ns-hack-card {
+      animation: linear both ns-feature-settle;
+      animation-timeline: view();
+      animation-range: entry 12% cover 38%;
+    }
+    .ns-hack-media img {
+      animation: linear both ns-feature-drift;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+  }
+}
+
+@keyframes ns-feature-settle {
+  0% {
+    transform: perspective(1600px) rotateX(9deg) translateY(56px) scale(0.96);
+  }
+}
+
+@keyframes ns-feature-drift {
+  0% {
+    transform: translateY(-4%);
+  }
+  to {
+    transform: translateY(4%);
+  }
 }
 
 .ns-feature-card {
@@ -2245,6 +2409,43 @@ a:focus-visible > .ns-arrow-diag {
   padding: 0 0 clamp(96px, 14vh, 150px);
 }
 
+@supports (animation-timeline: view()) {
+  @media (min-width: 1100px) and (prefers-reduced-motion: no-preference) {
+    .ns-about-pin {
+      height: calc(var(--stage-h) + var(--hold));
+      view-timeline: --pin block;
+    }
+    .ns-about-stage {
+      position: sticky;
+      top: min(0px, calc(100svh - var(--stage-h)));
+      transform-origin: 50% 46%;
+      animation: linear both ns-about-pull;
+      animation-timeline: --pin;
+      animation-range: contain max(0px, calc(var(--stage-h) - 100svh)) contain 100%;
+    }
+    .ns-dossier {
+      margin-top: calc((var(--hold) - max(0px, 100svh - var(--stage-h))) / -2);
+    }
+  }
+}
+
+@keyframes ns-about-pull {
+  0% {
+    opacity: 1;
+    filter: blur(0px);
+    scale: 1;
+  }
+  70% {
+    opacity: 0;
+  }
+  to {
+    opacity: 0;
+    filter: blur(10px);
+    translate: 0 -5svh;
+    scale: 0.7;
+  }
+}
+
 .ns-about-stage {
   --fs: clamp(72px, 9.6vw, 148px);
   --pad-x: clamp(20px, 4vw, 56px);
@@ -2504,7 +2705,44 @@ a:focus-visible > .ns-arrow-diag {
     grid-template-columns: minmax(300px, 5fr) minmax(0, 6fr);
     gap: 32px;
   }
-  .ns-about-stage {
+  @supports (animation-timeline: view()) {
+  @media (min-width: 1100px) and (prefers-reduced-motion: no-preference) {
+    .ns-about-pin {
+      height: calc(var(--stage-h) + var(--hold));
+      view-timeline: --pin block;
+    }
+    .ns-about-stage {
+      position: sticky;
+      top: min(0px, calc(100svh - var(--stage-h)));
+      transform-origin: 50% 46%;
+      animation: linear both ns-about-pull;
+      animation-timeline: --pin;
+      animation-range: contain max(0px, calc(var(--stage-h) - 100svh)) contain 100%;
+    }
+    .ns-dossier {
+      margin-top: calc((var(--hold) - max(0px, 100svh - var(--stage-h))) / -2);
+    }
+  }
+}
+
+@keyframes ns-about-pull {
+  0% {
+    opacity: 1;
+    filter: blur(0px);
+    scale: 1;
+  }
+  70% {
+    opacity: 0;
+  }
+  to {
+    opacity: 0;
+    filter: blur(10px);
+    translate: 0 -5svh;
+    scale: 0.7;
+  }
+}
+
+.ns-about-stage {
     height: auto;
     padding: 96px var(--pad-x) 0;
     display: flex;
@@ -3252,6 +3490,15 @@ a.ns-log-entry:focus-visible .ns-log-arrow {
     linear-gradient(#05031a00 0% 34%, #2b1474a6 62%, #6d34ee 92%, #8b4dff 100%);
 }
 
+.ns-closing-panel:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(90deg, #070422cf 0%, #0905288c 42%, transparent 74%);
+}
+
 .ns-closing-panel:after {
   content: "";
   position: absolute;
@@ -3301,13 +3548,25 @@ a.ns-log-entry:focus-visible .ns-log-arrow {
 }
 
 .ns-closing-art {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  min-height: 400px;
-  padding: 28px 28px 28px 0;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: auto;
   overflow: hidden;
+}
+
+.ns-closing-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.8s var(--ease-out);
+}
+
+.ns-closing-canvas[data-painted] {
+  opacity: 1;
 }
 
 .ns-door-scene {

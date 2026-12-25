@@ -9,7 +9,83 @@ import {
   type PointerEvent,
 } from "react";
 import { config, type FeaturedProject } from "../config";
-import { BmwDriftCanvas } from "./BmwDriftCanvas";
+import {
+  mountArt3DScene,
+  runWildanBackdrop,
+  type Art3DSceneId,
+} from "../utils/wildanShaders";
+
+const PROJECT_SCENE_MAP: Record<string, Art3DSceneId> = {
+  "auto-apply-ai": 5,
+  thinkspace: 0,
+  crawler: 1,
+  "pak-job-portal": 2,
+  "healthfit-os": 3,
+};
+
+const SCENE_LABELS: Record<Art3DSceneId, string> = {
+  0: "A stone gate standing in still water, its doorway filling with light.",
+  1: "A cosmic globe wrapped in a glowing sky map, floating over still water.",
+  2: "An obsidian crystal whose green fractures glow and seal.",
+  3: "A liquid chrome sphere rippling with iridescent light.",
+  4: "Three stone pillars split from one block, light pouring through the seams.",
+  5: "A smoked glass mask with glowing eyes and drifting light motes over still water.",
+};
+
+export function getProjectScene(slug: string, fallbackIndex = 0): Art3DSceneId {
+  return (
+    PROJECT_SCENE_MAP[slug] ??
+    (([5, 0, 1, 2, 3, 4] as Art3DSceneId[])[fallbackIndex % 6])
+  );
+}
+
+export function WildanBackdrop() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    return runWildanBackdrop(canvas);
+  }, []);
+
+  return (
+    <div className="ns-backdrop" aria-hidden="true">
+      <div className="ns-backdrop-stars" />
+      <canvas ref={canvasRef} className="ns-backdrop-canvas" />
+    </div>
+  );
+}
+
+export function Art3DCanvas({
+  scene,
+  steadyGlow = false,
+  anchorRight,
+  className = "ns-art-canvas",
+  ariaLabel,
+}: {
+  scene: Art3DSceneId;
+  steadyGlow?: boolean;
+  anchorRight?: number;
+  className?: string;
+  ariaLabel?: string;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    return mountArt3DScene(canvas, { scene, steadyGlow, anchorRight });
+  }, [scene, steadyGlow, anchorRight]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      className={className}
+      role="img"
+      aria-label={ariaLabel ?? SCENE_LABELS[scene]}
+    />
+  );
+}
 
 export function NsMonogram({ className }: { className?: string }) {
   const uid = useId().replace(/:/g, "");
@@ -105,68 +181,19 @@ export function HealthfitArt() {
 
 export function ProjectVisual({
   project,
-  eager = false,
+  index = 0,
 }: {
   project: FeaturedProject;
   eager?: boolean;
+  index?: number;
 }) {
-  if (project.imageMode === "poster" || !project.image) {
-    return <HealthfitArt />;
-  }
-
-  if (project.imageMode === "emblem") {
-    return (
-      <div className="ns-emblem-showcase">
-        <div className="ns-emblem-tile">
-          <img
-            src={encodeURI(project.image)}
-            alt={`${project.title} emblem`}
-            loading={eager ? "eager" : "lazy"}
-          />
-        </div>
-        <ul className="ns-emblem-badges" aria-hidden="true">
-          <li>50+ Checks</li>
-          <li>GPTBot · ClaudeBot</li>
-          <li>Live SSE</li>
-        </ul>
-      </div>
-    );
-  }
-
-  if (project.imageMode === "wide") {
-    return (
-      <div className="ns-browser-frame">
-        <div className="ns-browser-bar" aria-hidden="true">
-          <span className="ns-browser-dots">
-            <i />
-            <i />
-            <i />
-          </span>
-          <span className="ns-browser-url">
-            {project.frameUrl || `${project.slug}.app`}
-          </span>
-        </div>
-        <div className="ns-browser-view">
-          <img
-            src={encodeURI(project.image)}
-            alt={`${project.title} application preview`}
-            loading={eager ? "eager" : "lazy"}
-            data-crop={project.cropHint}
-            data-light={project.lightFrame ? "true" : undefined}
-          />
-        </div>
-      </div>
-    );
-  }
-
+  const scene = getProjectScene(project.slug, index);
   return (
-    <div className="ns-square-frame">
-      <img
-        src={encodeURI(project.image)}
-        alt={`${project.title} application preview`}
-        loading={eager ? "eager" : "lazy"}
-      />
-    </div>
+    <Art3DCanvas
+      scene={scene}
+      className="ns-art-canvas"
+      ariaLabel={`${project.title} — ${SCENE_LABELS[scene]}`}
+    />
   );
 }
 
@@ -236,7 +263,7 @@ export function HeroDeck({
       if (visible && !pausedRef.current && !document.hidden) {
         onSelect((activeIndex + 1) % projects.length);
       }
-    }, 2800);
+    }, 5500);
 
     return () => {
       window.clearInterval(id);
@@ -353,9 +380,11 @@ export function HeroDeck({
               }
             >
               <div className="ns-deck-poster" aria-hidden="true" />
-              <div className="ns-deck-media" data-mode={project.imageMode}>
-                <ProjectVisual project={project} eager={index === 0} />
-              </div>
+              <Art3DCanvas
+                scene={getProjectScene(project.slug, index)}
+                className="ns-deck-art"
+                ariaLabel={`${project.title} — ${SCENE_LABELS[getProjectScene(project.slug, index)]}`}
+              />
               <div className="ns-deck-shade" aria-hidden="true" />
               <div className="ns-deck-sheen" aria-hidden="true" />
               <div className="ns-deck-meta">
@@ -434,7 +463,7 @@ export function BuilderPass() {
     >
       <div className="ns-pass-lanyard" aria-hidden="true">
         <div className="ns-pass-strap" />
-        <div className="ns-pass-clip" />
+        <div className="ns-pass-clip" data-current-clip="" />
       </div>
       <div
         className="ns-pass-tilt"
@@ -719,107 +748,15 @@ export function BuildRing() {
 }
 
 export function ClosingPortal() {
-  const sceneRef = useRef<HTMLDivElement>(null);
-  const [manualOpen, setManualOpen] = useState<number | null>(null);
-  const [scrollOpen, setScrollOpen] = useState(0);
-  const [cam, setCam] = useState({ x: 0, y: 0 });
-
-  useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      setScrollOpen(1);
-      return;
-    }
-
-    let rafId = 0;
-    const measure = () => {
-      rafId = 0;
-      const el = sceneRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const vh = window.innerHeight || 1;
-      const next = Math.min(
-        1,
-        Math.max(0, (vh * 0.92 - rect.top) / (vh * 0.56)),
-      );
-      setScrollOpen(Number(next.toFixed(3)));
-    };
-
-    const onScroll = () => {
-      if (!rafId) rafId = window.requestAnimationFrame(measure);
-    };
-
-    measure();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-    return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, []);
-
-  const openProgress = manualOpen ?? scrollOpen;
-  const isOpen = openProgress > 0.55;
-
-  function handleMove(e: PointerEvent<HTMLDivElement>) {
-    if (e.pointerType !== "mouse" || !sceneRef.current) return;
-    const rect = sceneRef.current.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
-    const ny = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
-    setCam({
-      x: Number((-ny * 8).toFixed(2)),
-      y: Number((nx * 10).toFixed(2)),
-    });
-  }
-
-  function toggleDoor() {
-    setManualOpen((prev) => {
-      const curr = prev ?? scrollOpen;
-      return curr > 0.5 ? 0 : 1;
-    });
-  }
-
   return (
     <div className="ns-closing-art">
-      <div
-        ref={sceneRef}
-        className="ns-door-scene"
-        onPointerMove={handleMove}
-        onPointerLeave={() => setCam({ x: 0, y: 0 })}
-        style={
-          {
-            "--open": openProgress,
-            "--cam-x": `${cam.x}deg`,
-            "--cam-y": `${cam.y}deg`,
-          } as CSSProperties
-        }
-      >
-        <div
-          className="ns-door-arch"
-          onClick={() => {
-            if (!isOpen) setManualOpen(1);
-          }}
-        >
-          <div className="ns-door-interior">
-            <BmwDriftCanvas openProgress={openProgress} />
-            <div className="ns-door-backlight" aria-hidden="true" />
-          </div>
-          <div className="ns-door-leaves" aria-hidden="true">
-            <div className="ns-door-leaf ns-door-left" />
-            <div className="ns-door-leaf ns-door-right" />
-          </div>
-          <div className="ns-door-seam" aria-hidden="true" />
-        </div>
-        <button
-          type="button"
-          className="ns-door-toggle"
-          aria-pressed={isOpen}
-          onClick={toggleDoor}
-        >
-          {isOpen ? "Close doors" : "Open doors"}
-        </button>
-      </div>
+      <Art3DCanvas
+        scene={0}
+        steadyGlow
+        anchorRight={0.95}
+        className="ns-closing-canvas"
+        ariaLabel="The stone gate from the hero, its doorway fully open and filled with light."
+      />
     </div>
   );
 }
