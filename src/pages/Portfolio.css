@@ -538,22 +538,66 @@
   animation: ns-fade 0.7s var(--ease-out) 0.6s backwards;
 }
 
-.ns-stack-pill {
+.ns-hero-socials {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  height: 34px;
-  padding: 0 14px;
-  border-radius: 999px;
-  background: #ffffff12;
-  box-shadow: inset 0 0 0 1px #ffffff24;
-  font: 400 12.5px/1 var(--ui);
-  color: #ffffffd6;
+  gap: 10px;
 }
 
-.ns-stack-pill i {
-  font-style: normal;
-  color: #ffffff66;
+.ns-social-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 #ffffff33,
+    0 8px 20px -10px #00000099;
+  transition: transform 0.22s var(--ease-out), filter 0.22s var(--ease-out);
+}
+
+.ns-social-tile:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+}
+
+.ns-social-tile:active {
+  transform: translateY(0);
+}
+
+.ns-social-github {
+  background: #181717;
+  box-shadow:
+    inset 0 0 0 1px #ffffff2e,
+    0 8px 20px -10px #000000aa;
+}
+
+.ns-social-instagram {
+  background: radial-gradient(
+    circle at 30% 107%,
+    #fdf497 0%,
+    #fdf497 5%,
+    #fd5949 45%,
+    #d6249f 60%,
+    #285aeb 90%
+  );
+}
+
+.ns-social-linkedin {
+  background: #0a66c2;
+}
+
+.ns-social-facebook {
+  background: #1877f2;
+}
+
+.ns-social-gmail {
+  background: #ffffff;
+  box-shadow:
+    inset 0 0 0 1px #00000014,
+    0 8px 20px -10px #000000aa;
 }
 
 .ns-hero-proof {

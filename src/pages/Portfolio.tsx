@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Check, Copy } from "lucide-react";
+import { FaFacebookF, FaGithub, FaInstagram, FaLinkedin } from "react-icons/fa6";
 import { config } from "../config";
 import {
   BuilderPass,
@@ -235,10 +236,82 @@ export default function Portfolio() {
               </div>
 
               <div className="ns-hero-base">
-                <div className="ns-stack-pill">
-                  <span>Next.js · React · TypeScript</span>
-                  <i aria-hidden="true">·</i>
-                  <span>Python · FastAPI · LangGraph</span>
+                <div className="ns-hero-socials" aria-label="Social profiles">
+                  <a
+                    className="ns-social-tile ns-social-github"
+                    href={config.contact.github}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="GitHub"
+                    title="GitHub"
+                  >
+                    <FaGithub size={20} aria-hidden="true" />
+                  </a>
+                  <a
+                    className="ns-social-tile ns-social-instagram"
+                    href={config.contact.instagram}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="Instagram"
+                    title="Instagram"
+                  >
+                    <FaInstagram size={20} aria-hidden="true" />
+                  </a>
+                  <a
+                    className="ns-social-tile ns-social-linkedin"
+                    href={config.contact.linkedin}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="LinkedIn"
+                    title="LinkedIn"
+                  >
+                    <FaLinkedin size={20} aria-hidden="true" />
+                  </a>
+                  <a
+                    className="ns-social-tile ns-social-facebook"
+                    href={config.contact.facebook}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="Facebook"
+                    title="Facebook"
+                  >
+                    <FaFacebookF size={19} aria-hidden="true" />
+                  </a>
+                  <a
+                    className="ns-social-tile ns-social-gmail"
+                    href={`mailto:${config.contact.email}`}
+                    aria-label="Gmail"
+                    title={`Email ${config.contact.email}`}
+                  >
+                    <svg
+                      viewBox="0 0 48 48"
+                      width="22"
+                      height="22"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <path
+                        fill="#4285f4"
+                        d="M4.5 16.5v20.25A2.25 2.25 0 0 0 6.75 39H12V22.875L4.5 16.5z"
+                      />
+                      <path
+                        fill="#34a853"
+                        d="M43.5 16.5v20.25A2.25 2.25 0 0 1 41.25 39H36V22.875l7.5-6.375z"
+                      />
+                      <path
+                        fill="#fbbc04"
+                        d="M36 22.875V12l7.5-5.625a3 3 0 0 1 0 10.125L36 22.875z"
+                      />
+                      <path
+                        fill="#ea4335"
+                        d="M12 22.875V12l12 9 12-9v10.875l-12 9-12-9z"
+                      />
+                      <path
+                        fill="#c5221f"
+                        d="M4.5 16.5a3 3 0 0 1 0-10.125L12 12v10.875L4.5 16.5z"
+                      />
+                    </svg>
+                  </a>
                 </div>
                 <p className="ns-hero-proof" aria-live="polite">
                   <strong>{activeHero.title}</strong>
