@@ -25,12 +25,18 @@ export interface FeaturedProject {
   scope: string;
 }
 
-export interface CertificationItem {
+export interface HackathonItem {
   id: string;
   year: string;
-  title: string;
-  issuer: string;
-  platform?: string;
+  event: string;
+  project: string;
+  description: string;
+  image: string;
+  imageAlt: string;
+  github: string;
+  live?: string;
+  team?: string;
+  tags: string[];
 }
 
 export interface ChangelogEntry {
@@ -282,41 +288,34 @@ export const config = {
       scope: "Solo · Python, Flask, Scikit-learn, LLM APIs",
     },
   ] as FeaturedProject[],
-  certifications: [
+  hackathons: [
     {
-      id: "xbox-ux",
-      year: "2025",
-      title: "Interaction Design and UX/UI Principles",
-      issuer: "Xbox",
-      platform: "Coursera",
+      id: "wakeelnow-cye-2026",
+      year: "2026",
+      event: "Capital Youth Expo",
+      project: "WakeelNow",
+      description:
+        "A location-aware legal marketplace for urgent help and planned consultations — finding the right lawyer shouldn't depend on who you know.",
+      image: "/hackathons/wakeelnow.jpg",
+      imageAlt: "WakeelNow presentation slide showing the location-aware legal marketplace built for Pakistan",
+      github: "https://github.com/nouman-io/NowWakeel-CYE-2026-hackathon",
+      team: "Nouman Sajid · Md. Talha",
+      tags: ["LegalTech", "Location-Aware", "Built for Pakistan"],
     },
     {
-      id: "ibm-web",
-      year: "2025",
-      title: "Introduction to Web Development with HTML, CSS, JavaScript",
-      issuer: "IBM",
-      platform: "Coursera",
+      id: "snaprecall-banao-pk",
+      year: "2026",
+      event: "Banao.pk",
+      project: "SnapRecall",
+      description:
+        "Find any screenshot in seconds — receipts, dark UI ideas, terminal errors, and posters buried under generic filenames using hybrid visual and OCR search.",
+      image: "/hackathons/snaprecall.jpg",
+      imageAlt: "SnapRecall hero screen showcasing instant visual, OCR, and hybrid screenshot search",
+      github: "https://github.com/nouman-io/snaprecall-1",
+      live: "https://snaprecall-pk.vercel.app/",
+      tags: ["Visual Search", "OCR", "Hybrid Search"],
     },
-    {
-      id: "ibm-sec",
-      year: "2025",
-      title: "Ethical Hacking with Kali Linux & Security Principles",
-      issuer: "IBM",
-      platform: "Coursera",
-    },
-    {
-      id: "uet-algo",
-      year: "2025",
-      title: "Algorithm Design to Working Prototype",
-      issuer: "UET",
-    },
-    {
-      id: "hp-ai",
-      year: "2025",
-      title: "Critical Thinking in the AI Era",
-      issuer: "HP LIFE",
-    },
-  ] as CertificationItem[],
+  ] as HackathonItem[],
   changelog: [
     {
       id: "log-2026-09",

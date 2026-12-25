@@ -697,11 +697,11 @@ export function BuildRing() {
           </a>
         </li>
         <li>
-          <a href="#recognition">
+          <a href="#rec-hackathons">
             <span className="ns-ring-stat-val">
-              {config.certifications.length}
+              {config.hackathons.length}
             </span>
-            <span className="ns-ring-stat-lbl">verified certifications</span>
+            <span className="ns-ring-stat-lbl">hackathons built</span>
           </a>
         </li>
         <li>
