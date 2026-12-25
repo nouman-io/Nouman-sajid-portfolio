@@ -318,10 +318,22 @@ export const config = {
   ] as HackathonItem[],
   changelog: [
     {
+      id: "log-2026-11",
+      month: "Nov",
+      year: "2026",
+      latest: true,
+      entries: [
+        {
+          kind: "role",
+          title: "Started Contract role at o1D Match (US-based company)",
+          line: "November 2026 – Present · Working on contract with o1D Match.",
+        },
+      ],
+    },
+    {
       id: "log-2026-09",
       month: "Sep",
       year: "2026",
-      latest: true,
       entries: [
         {
           kind: "role",
@@ -403,7 +415,7 @@ export const config = {
     github: "https://github.com/alfa546",
     linkedin: "https://www.linkedin.com/in/muhammad-nouman-sajid-92343842b",
     twitter: "https://x.com/NoumanSajid1234",
-    facebook: "https://www.facebook.com/share/1ECk95LzaZ/",
+    facebook: "https://www.facebook.com/share/1Aac5S6gLr/",
     instagram:
       "https://www.instagram.com/its_nouman_jutt?igsh=aGs5eHUxeDR2Nzlh",
   },
