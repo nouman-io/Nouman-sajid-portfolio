@@ -534,29 +534,6 @@ export default function Portfolio() {
               );
             })}
           </ol>
-
-          <div className="ns-work-more" data-backdrop="shelf">
-            <h3 className="ns-work-more-title">
-              Interactive &amp; Archive <i aria-hidden="true">·</i>{" "}
-              {config.alsoBuilt.length}
-            </h3>
-            <ul className="ns-work-more-list">
-              {config.alsoBuilt.map((item) => (
-                <li key={item.name} className="ns-more-row">
-                  <Link className="ns-more-name" to={item.to}>
-                    {item.name}
-                  </Link>
-                  <span className="ns-more-line">{item.line}</span>
-                  <span className="ns-more-result">{item.result}</span>
-                  <ArrowUpRight
-                    size={16}
-                    className="ns-more-arrow"
-                    aria-hidden="true"
-                  />
-                </li>
-              ))}
-            </ul>
-          </div>
         </section>
 
         {/* 4. On the Record — Experience, Certifications & Stack */}
@@ -578,11 +555,6 @@ export default function Portfolio() {
                     <a href="#rec-experience">
                       Experience &amp; Education
                       <b>{config.experiences.length}</b>
-                    </a>
-                  </li>
-                  <li>
-                    <a href="#rec-certs">
-                      Certifications<b>{config.certifications.length}</b>
                     </a>
                   </li>
                   <li>
@@ -625,30 +597,6 @@ export default function Portfolio() {
             </ul>
 
             <div className="ns-record-index">
-              <section className="ns-chapter" aria-labelledby="rec-certs">
-                <h3 id="rec-certs" className="ns-chapter-head">
-                  <span>Certifications</span>
-                  <span className="ns-chapter-count">
-                    {config.certifications.length}
-                  </span>
-                </h3>
-                <ul className="ns-rec-rows">
-                  {config.certifications.map((cert) => (
-                    <li key={cert.id} className="ns-rec-row">
-                      <span className="ns-rec-year">{cert.year}</span>
-                      <div className="ns-rec-main">
-                        <span className="ns-rec-title">{cert.title}</span>
-                        <div className="ns-rec-meta">
-                          <span className="ns-rec-pill">{cert.issuer}</span>
-                          {cert.platform && <span>via {cert.platform}</span>}
-                        </div>
-                      </div>
-                      <span className="ns-rec-source">Verified on resume</span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-
               <section className="ns-chapter" aria-labelledby="rec-stack">
                 <h3 id="rec-stack" className="ns-chapter-head">
                   <span>Core Stack</span>

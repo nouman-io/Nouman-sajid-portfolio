@@ -697,7 +697,7 @@ export function BuildRing() {
           </a>
         </li>
         <li>
-          <a href="#rec-certs">
+          <a href="#recognition">
             <span className="ns-ring-stat-val">
               {config.certifications.length}
             </span>

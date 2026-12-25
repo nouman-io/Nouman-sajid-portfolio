@@ -25,13 +25,6 @@ export interface FeaturedProject {
   scope: string;
 }
 
-export interface AlsoBuiltItem {
-  name: string;
-  line: string;
-  result: string;
-  to: string;
-}
-
 export interface CertificationItem {
   id: string;
   year: string;
@@ -289,20 +282,6 @@ export const config = {
       scope: "Solo · Python, Flask, Scikit-learn, LLM APIs",
     },
   ] as FeaturedProject[],
-  alsoBuilt: [
-    {
-      name: "RedoxChess Arena",
-      line: "In-browser WebAssembly chess engine paired with a live conversational AI persona inside this portfolio.",
-      result: "WASM engine + interactive chat",
-      to: "/play",
-    },
-    {
-      name: "Full Project Archive",
-      line: "Filterable archive across Full-Stack, Agentic AI, and developer tooling builds.",
-      result: "All shipped builds & repos",
-      to: "/myworks",
-    },
-  ] as AlsoBuiltItem[],
   certifications: [
     {
       id: "xbox-ux",
@@ -397,8 +376,6 @@ export const config = {
           kind: "award",
           title: "Completed 5 industry & university certifications",
           line: "Interaction Design (Xbox), Web Development & Ethical Hacking (IBM), Algorithm Design (UET), and Critical Thinking in the AI Era (HP LIFE).",
-          href: "#rec-certs",
-          internal: true,
         },
       ],
     },
