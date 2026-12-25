@@ -555,8 +555,8 @@
   inset: 0;
   transform-style: preserve-3d;
   transform: rotateY(var(--ry, -7deg)) rotateX(var(--rx, 2deg));
-  transition: transform 0.7s var(--ease-out);
-  animation: ns-stage-in 1.3s var(--ease-out) 0.15s backwards;
+  transition: transform 0.4s var(--ease-out);
+  animation: ns-stage-in 0.7s var(--ease-out) 0.05s backwards;
 }
 
 .ns-deck-card {
@@ -569,9 +569,9 @@
   transform-style: preserve-3d;
   will-change: transform;
   transition:
-    transform 1.05s var(--ease-swing),
-    opacity 0.65s,
-    translate 0.45s var(--ease-out);
+    transform 0.48s var(--ease-swing),
+    opacity 0.32s,
+    translate 0.28s var(--ease-out);
   box-shadow:
     0 0 0 1px #ffffff1a,
     0 60px 90px -40px #080028e6;

@@ -110,7 +110,7 @@ const MARQUEE_PHRASES = [
   "agentic workflows",
   "tech platforms",
   "SEO crawlers",
-  "AI video agents",
+  "web platforms",
   "ML health systems",
 ];
 

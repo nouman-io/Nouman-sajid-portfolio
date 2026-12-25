@@ -236,7 +236,7 @@ export function HeroDeck({
       if (visible && !pausedRef.current && !document.hidden) {
         onSelect((activeIndex + 1) % projects.length);
       }
-    }, 5500);
+    }, 2800);
 
     return () => {
       window.clearInterval(id);
