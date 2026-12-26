@@ -895,10 +895,6 @@ export default function Portfolio() {
               <Link to="/myworks">All Projects</Link>
               <Link to="/play">Play Chess</Link>
             </nav>
-            <p className="ns-footer-credit">
-              {config.social.location} · B.S. Computer Science ’28, National
-              Textile University
-            </p>
           </footer>
         </section>
       </main>

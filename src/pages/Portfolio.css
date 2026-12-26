@@ -3833,12 +3833,6 @@ a.ns-log-entry:focus-visible .ns-log-arrow {
   text-underline-offset: 3px;
 }
 
-.ns-footer-credit {
-  width: 100%;
-  font-size: 11.5px;
-  color: #625d78;
-}
-
 .ns-footer :focus-visible {
   outline-color: #5a2fd6;
 }
