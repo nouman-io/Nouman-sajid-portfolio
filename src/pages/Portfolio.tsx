@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Link } from "react-router-dom";
 import { ArrowUpRight, Check, Copy } from "lucide-react";
 import { FaFacebookF, FaGithub, FaInstagram, FaLinkedin } from "react-icons/fa6";
 import { config } from "../config";
