@@ -3805,38 +3805,6 @@ a.ns-log-entry:focus-visible .ns-log-arrow {
   color: #ffffff;
 }
 
-.ns-footer {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px 28px;
-  padding: 26px 20px 30px;
-  font: 400 13px/1.4 var(--ui);
-  color: #4a4560;
-}
-
-.ns-footer-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 18px;
-}
-
-.ns-footer-links a {
-  color: #17142b;
-  text-decoration: none;
-}
-
-.ns-footer-links a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.ns-footer :focus-visible {
-  outline-color: #5a2fd6;
-}
-
 @media (max-width: 860px) {
   .ns-closing {
     padding: 8px 8px 0;

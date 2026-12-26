@@ -864,38 +864,6 @@ export default function Portfolio() {
 
             <ClosingPortal />
           </div>
-
-          <footer className="ns-footer">
-            <p>© {new Date().getFullYear()} {config.developer.fullName}</p>
-            <nav className="ns-footer-links" aria-label="Elsewhere">
-              <a href={config.contact.github} target="_blank" rel="noreferrer">
-                GitHub
-              </a>
-              <a
-                href={config.contact.linkedin}
-                target="_blank"
-                rel="noreferrer"
-              >
-                LinkedIn
-              </a>
-              <a
-                href={config.contact.twitter}
-                target="_blank"
-                rel="noreferrer"
-              >
-                X
-              </a>
-              <a
-                href={config.contact.instagram}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Instagram
-              </a>
-              <Link to="/myworks">All Projects</Link>
-              <Link to="/play">Play Chess</Link>
-            </nav>
-          </footer>
         </section>
       </main>
     </div>
