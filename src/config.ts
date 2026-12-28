@@ -70,7 +70,7 @@ export const config = {
       "Computer Science student at National Textile University specializing in Full-Stack development and Agentic AI. Transforming modern concepts into intelligent digital solutions.",
   },
   social: {
-    github: "alfa546",
+    github: "nouman-io",
     email: "noumansajid623@gmail.com",
     location: "Okara, Pakistan",
   },
@@ -247,7 +247,7 @@ export const config = {
       frameUrl: "pak-job-portal.app",
       cropHint: "trim-bottom",
       accent: "indigo",
-      github: "https://github.com/alfa546",
+      github: "https://github.com/nouman-io",
       description:
         "Built a modern recruitment platform using Next.js and React, featuring responsive design for job seekers and a secure database for real-time job listings and user authentication.",
       oneLine: "Modern recruitment platform connecting",
@@ -274,7 +274,7 @@ export const config = {
       image: "",
       imageMode: "poster",
       accent: "mint",
-      github: "https://github.com/alfa546",
+      github: "https://github.com/nouman-io",
       description:
         "Developed a unified health and fitness operating platform integrating clinical biomarker tracking, vital metrics analysis, Random Forest risk prediction (94.5% accuracy), LLM meal/workout plans, and clinical PDF generation.",
       oneLine: "Unified biomarker analytics and ML risk engine",
@@ -412,7 +412,7 @@ export const config = {
   ] as RingSegment[],
   contact: {
     email: "noumansajid623@gmail.com",
-    github: "https://github.com/alfa546",
+    github: "https://github.com/nouman-io",
     linkedin: "https://www.linkedin.com/in/muhammad-nouman-sajid-92343842b",
     twitter: "https://x.com/NoumanSajid1234",
     facebook: "https://www.facebook.com/share/1Aac5S6gLr/",
