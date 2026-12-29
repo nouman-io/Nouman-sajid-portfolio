@@ -1,4 +1,4 @@
-# Nouman Sajid — Portfolio Website (React + TypeScript)
+# Nouman Sajid — Portfolio Website 
 
 A simple personal portfolio built with **React**, **TypeScript**, and **Vite**, showcasing **Full-Stack Web Development** and **Agentic AI Engineering**. The interface uses a white background, dark text, a readable system font, and a compact layout.
 
