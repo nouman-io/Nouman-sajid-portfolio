@@ -1682,6 +1682,11 @@
   box-shadow: inset 0 0 0 1px #ffffff47;
 }
 
+.ns-case-stars {
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
 .ns-case-primary:active,
 .ns-case-secondary:active {
   scale: 0.98;

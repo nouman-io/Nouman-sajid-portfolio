@@ -17,6 +17,7 @@ export interface FeaturedProject {
   accent: "violet" | "sapphire" | "emerald" | "amber" | "indigo" | "mint";
   link?: string;
   github?: string;
+  githubStars?: number;
   description: string;
   oneLine: string;
   highlight: string;
@@ -162,6 +163,7 @@ export const config = {
       cropHint: "center",
       accent: "violet",
       github: "https://github.com/alfa546/Auto-Apply-AI",
+      githubStars: 20,
       description:
         "Built an end-to-end multi-agent platform with a FastAPI async engine, PostgreSQL, Redis, and Next.js 16 dashboard to parse PDF/DOCX resumes, compute real-time ATS scores, and automate headless portal form-filling.",
       oneLine: "Autonomous multi-agent job platform that parses resumes,",

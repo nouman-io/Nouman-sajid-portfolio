@@ -21,6 +21,12 @@ const MARQUEE_PHRASES = [
   "ML health systems",
 ];
 
+function getGitHubRepo(url?: string): string | null {
+  if (!url) return null;
+  const match = url.match(/^https?:\/\/github\.com\/([^/]+\/[^/?#]+)\/?$/i);
+  return match ? match[1] : null;
+}
+
 export default function Portfolio() {
   const pageRef = useRef<HTMLDivElement>(null);
   const chipRef = useRef<HTMLSpanElement>(null);
@@ -31,6 +37,7 @@ export default function Portfolio() {
   const [chipIndex, setChipIndex] = useState(0);
   const [activeNav, setActiveNav] = useState("");
   const [copyStatus, setCopyStatus] = useState("");
+  const [repoStars, setRepoStars] = useState<Record<string, number>>({});
 
   const activeHero = heroProjects[heroIndex];
   const chipLeaving = heroIndex !== chipIndex;
@@ -39,6 +46,33 @@ export default function Portfolio() {
     if (window.location.hash) {
       document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
     }
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const repos = config.projects
+      .map((project) => getGitHubRepo(project.github))
+      .filter((repo): repo is string => Boolean(repo));
+
+    repos.forEach((repo) => {
+      fetch(`https://api.github.com/repos/${repo}`, {
+        signal: controller.signal,
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (typeof data?.stargazers_count === "number") {
+            setRepoStars((prev) => ({
+              ...prev,
+              [repo]: data.stargazers_count,
+            }));
+          }
+        })
+        .catch(() => {
+          // Keep fallback star count if GitHub API is unavailable or rate-limited.
+        });
+    });
+
+    return () => controller.abort();
   }, []);
 
   useEffect(() => {
@@ -368,6 +402,12 @@ export default function Portfolio() {
               const primaryHref =
                 project.link || project.github || config.contact.github;
               const primaryLabel = project.link ? "Visit live" : "View source";
+              const githubRepo = getGitHubRepo(project.github);
+              const liveStars = githubRepo ? repoStars[githubRepo] : undefined;
+              const starCount =
+                typeof liveStars === "number"
+                  ? liveStars
+                  : project.githubStars;
 
               return (
                 <li
@@ -462,6 +502,22 @@ export default function Portfolio() {
                               />
                             </a>
                           )}
+                          {githubRepo &&
+                            typeof starCount === "number" &&
+                            starCount > 0 && (
+                              <a
+                                className="ns-case-secondary ns-case-stars"
+                                href={`${project.github}/stargazers`}
+                                target="_blank"
+                                rel="noreferrer"
+                              >
+                                <FaGithub size={16} aria-hidden="true" />
+                                <span>
+                                  {starCount.toLocaleString()}{" "}
+                                  {starCount === 1 ? "star" : "stars"} on GitHub
+                                </span>
+                              </a>
+                            )}
                         </div>
                       </div>
 
