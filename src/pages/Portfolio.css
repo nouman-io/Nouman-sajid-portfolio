@@ -2095,6 +2095,13 @@ a:focus-visible > .ns-arrow-diag {
   color: var(--text-body);
 }
 
+#rec-hackathons {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #ffffff;
+}
+
 .ns-chapter-count {
   margin-left: auto;
   letter-spacing: 0;
