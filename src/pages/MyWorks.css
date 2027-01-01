@@ -139,3 +139,64 @@
     grid-template-columns: 1fr;
   }
 }
+
+@media only screen and (max-width: 640px) {
+  .myworks-page {
+    padding: 44px 14px;
+  }
+
+  .myworks-header {
+    margin-bottom: 32px;
+  }
+
+  .myworks-header h1 {
+    font-size: 34px;
+  }
+
+  .myworks-header p {
+    font-size: 14px;
+  }
+
+  .myworks-grid {
+    gap: 16px;
+  }
+
+  .myworks-card {
+    border-radius: 12px;
+  }
+
+  .myworks-card-number {
+    top: 10px;
+    left: 10px;
+    font-size: 11.5px;
+    padding: 3px 9px;
+  }
+
+  .myworks-card-image {
+    height: 155px;
+  }
+
+  .myworks-card-info {
+    padding: 14px;
+  }
+
+  .myworks-card-info h3 {
+    font-size: 17px;
+    margin-bottom: 5px;
+  }
+
+  .myworks-card-category {
+    font-size: 12px;
+    margin-bottom: 8px;
+  }
+
+  .myworks-card-description {
+    font-size: 12.5px;
+    line-height: 1.48;
+    margin-bottom: 10px;
+  }
+
+  .myworks-card-tech {
+    font-size: 11.5px;
+  }
+}
