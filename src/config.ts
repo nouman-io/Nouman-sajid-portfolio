@@ -179,7 +179,7 @@ export const config = {
     {
       id: 2,
       slug: "thinkspace",
-      title: "Think-Space.dev",
+      title: "Think Space",
       chip: "tech platforms",
       year: "2026",
       category: "Full-Stack Web Development",
@@ -362,7 +362,7 @@ export const config = {
       entries: [
         {
           kind: "shipped",
-          title: "Launched Think-Space.dev",
+          title: "Launched Think Space",
           line: "Full-stack technical publishing platform with topic filtering, author profiles, and Lighthouse optimizations.",
           href: "https://think-space.dev",
         },

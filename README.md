@@ -30,7 +30,7 @@ A simple personal portfolio built with **React**, **TypeScript**, and **Vite**, 
 
 ## 🌟 Featured Projects
 
-1. **[Think-Space.dev](https://think-space.dev):** Modern, dynamic blogging and technical publication platform built with React, Next.js, and TypeScript, featuring content management, category filtering, and optimized reading experience.
+1. **[Think Space](https://think-space.dev):** Modern, dynamic blogging and technical publication platform built with React, Next.js, and TypeScript, featuring content management, category filtering, and optimized reading experience.
 2. **Auto-Apply-AI:** Autonomous agentic automation tool engineered in Python. Dynamically parses resumes and job postings to match application criteria and streamline job submissions.
 3. **LIMO AGENT:** Intelligent multimodal AI agent integrating Google Veo 3.1 Lite for generative video synthesis and conversational task automation.
 4. **Pak Job Portal:** Full-stack recruitment and employment platform built with Next.js, React, Tailwind CSS, and secure database integration.
