@@ -29,6 +29,8 @@ export interface FeaturedProject {
 export interface HackathonItem {
   id: string;
   year: string;
+  dateLabel: string;
+  shortDate: string;
   event: string;
   project: string;
   description: string;
@@ -294,6 +296,8 @@ export const config = {
     {
       id: "wakeelnow-cye-2026",
       year: "2026",
+      dateLabel: "November 2026",
+      shortDate: "Nov 2026",
       event: "Capital Youth Expo",
       project: "WakeelNow",
       description:
@@ -307,6 +311,8 @@ export const config = {
     {
       id: "snaprecall-banao-pk",
       year: "2026",
+      dateLabel: "December 2026",
+      shortDate: "Dec 2026",
       event: "Banao.pk",
       project: "SnapRecall",
       description:

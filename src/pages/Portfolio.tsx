@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowUpRight, Check, Copy } from "lucide-react";
 import { FaFacebookF, FaGithub, FaInstagram, FaLinkedin } from "react-icons/fa6";
 import { config } from "../config";
+import { HackathonTimeline } from "../components/HackathonTimeline";
 import {
   BuilderPass,
   BuildRing,
@@ -615,74 +616,7 @@ export default function Portfolio() {
                     {config.hackathons.length}
                   </span>
                 </h3>
-                <div className="ns-hack-grid">
-                  {config.hackathons.map((hack) => (
-                    <article key={hack.id} className="ns-hack-card">
-                      <div className="ns-hack-media">
-                        <img
-                          src={hack.image}
-                          alt={hack.imageAlt}
-                          loading="lazy"
-                        />
-                      </div>
-                      <div className="ns-hack-body">
-                        <div className="ns-hack-meta">
-                          <span className="ns-rec-pill">{hack.event}</span>
-                          <span className="ns-hack-year">{hack.year}</span>
-                          {hack.team && (
-                            <>
-                              <i aria-hidden="true">·</i>
-                              <span className="ns-hack-team">{hack.team}</span>
-                            </>
-                          )}
-                        </div>
-                        <h4 className="ns-hack-title">{hack.project}</h4>
-                        <p className="ns-hack-desc">{hack.description}</p>
-                        <div className="ns-hack-tags">
-                          {hack.tags.map((tag) => (
-                            <span key={tag} className="ns-tool-chip">
-                              {tag}
-                            </span>
-                          ))}
-                        </div>
-                        <div className="ns-hack-links">
-                          {hack.live && (
-                            <a
-                              className="ns-case-primary"
-                              href={hack.live}
-                              target="_blank"
-                              rel="noreferrer"
-                            >
-                              Live demo
-                              <ArrowUpRight
-                                size={15}
-                                className="ns-arrow-diag"
-                                aria-hidden="true"
-                              />
-                            </a>
-                          )}
-                          <a
-                            className={
-                              hack.live
-                                ? "ns-case-secondary"
-                                : "ns-case-primary"
-                            }
-                            href={hack.github}
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            GitHub repo
-                            <ArrowUpRight
-                              size={15}
-                              className="ns-arrow-diag"
-                              aria-hidden="true"
-                            />
-                          </a>
-                        </div>
-                      </div>
-                    </article>
-                  ))}
-                </div>
+                <HackathonTimeline items={config.hackathons} />
               </section>
 
               <section className="ns-chapter" aria-labelledby="rec-stack">
