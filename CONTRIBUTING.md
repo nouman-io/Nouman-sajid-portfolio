@@ -67,7 +67,7 @@ When making changes, especially to the 3D rendering components (typically under 
 ## ❓ Need Help?
 If you have any questions or need help with your contribution, feel free to reach out via:
 - **GitHub:** [alfa546](https://github.com/alfa546)
-- **LinkedIn:** [Nouman Sajid](https://www.linkedin.com/in/nouman-sajid-7199803a5)
+- **LinkedIn:** [Muhammad Nouman Sajid](https://www.linkedin.com/in/muhammad-nouman-sajid-92343842b)
 - **Email:** noumansajid623@gmail.com
 
 Thank you for your interest in improving this project! 🚀
